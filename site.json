@@ -19,7 +19,7 @@
       "id": "magic",
       "nome": "Magic: The Gathering",
       "prefixo": "mtg",
-      "filtro_titulo": ["Magic"]
+      "filtro_titulo": ["Magic", "MTG"]
     }
   ],
 
