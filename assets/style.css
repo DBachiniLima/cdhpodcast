@@ -1,0 +1,274 @@
+/* Casa dos Heróis — identidade: azul, dourado, laranja sobre preto texturizado */
+:root {
+  --azul: #2e6b96;
+  --azul-claro: #5b9cc9;
+  --dourado: #bc8030;
+  --laranja: #fcac3a;
+  --tinta: #0d0d0f;
+  --tinta-2: #17171b;
+  --papel: #f3eee6;
+  --texto: #ece8e1;
+  --texto-suave: #a9a39a;
+  --raio: 6px;
+  --largura: 1120px;
+  --titulo: 'Montserrat', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--texto);
+  background-color: var(--tinta);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1; }
+
+a { color: var(--laranja); }
+a:hover { color: #ffd08a; }
+
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, .marca span, .rotulo, .selo, .filtros button, .botao {
+  font-family: var(--titulo);
+  font-style: italic;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  line-height: 1.1;
+}
+
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+
+/* ---------- topo ---------- */
+.topo {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 18px 24px;
+  width: 100%;
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--texto);
+  text-decoration: none;
+}
+.marca span { font-size: 1.05rem; }
+.marca:hover { color: var(--laranja); }
+
+/* ---------- abertura ---------- */
+.abertura {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+  text-align: center;
+}
+.abertura-logo { width: 132px; height: 132px; margin: 0 auto 20px; filter: drop-shadow(0 10px 30px rgba(46, 107, 150, .45)); }
+.abertura h1 { font-size: clamp(2.2rem, 7vw, 4.2rem); margin: 0 0 12px; text-shadow: 0 3px 0 rgba(0, 0, 0, .6); }
+.chamada { color: var(--texto-suave); font-size: 1.1rem; margin: 0 auto 24px; max-width: 34em; }
+
+.ouca {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+}
+.ouca a, .botao {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 2px solid var(--azul);
+  border-radius: 999px;
+  color: var(--texto);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .92rem;
+  background: rgba(46, 107, 150, .15);
+}
+.ouca a:hover, .botao:hover { background: var(--azul); color: #fff; }
+
+/* ---------- destaque (faixa de papel rasgado) ---------- */
+.faixa {
+  background: linear-gradient(115deg, var(--azul) 0%, #234f70 55%, #1a3a52 100%);
+  padding: 56px 24px;
+}
+.destaque-link {
+  max-width: var(--largura);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  color: #fff;
+  text-decoration: none;
+}
+.destaque-capa { position: relative; border-radius: var(--raio); overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); background: var(--tinta); }
+.destaque-capa .capa { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .4s ease; }
+.destaque-capa .capa-quadrada { aspect-ratio: 16 / 9; object-position: center 30%; }
+.destaque-link:hover .capa { transform: scale(1.03); }
+.play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: var(--laranja);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  transition: transform .2s ease;
+}
+.play::after {
+  content: '';
+  position: absolute;
+  left: 30px;
+  top: 22px;
+  border-style: solid;
+  border-width: 16px 0 16px 26px;
+  border-color: transparent transparent transparent var(--tinta);
+}
+.destaque-link:hover .play { transform: scale(1.1); }
+.selo {
+  display: inline-block;
+  background: var(--laranja);
+  color: var(--tinta);
+  padding: 4px 10px;
+  font-size: .78rem;
+  margin-bottom: 14px;
+  transform: rotate(-2deg);
+}
+.destaque-texto .rotulo { display: block; color: #ffd08a; font-size: .95rem; margin-bottom: 8px; }
+.destaque-texto h2 { font-size: clamp(1.7rem, 3.6vw, 2.6rem); margin: 0 0 12px; }
+.destaque-texto time { color: rgba(255, 255, 255, .78); }
+
+/* ---------- grade de episódios ---------- */
+.episodios { max-width: var(--largura); margin: 0 auto; padding: 56px 24px 72px; }
+.episodios-topo { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.episodios-topo h2 { font-size: 1.8rem; margin: 0; border-left: 6px solid var(--laranja); padding-left: 12px; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtros button {
+  font-size: .82rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #3a3a42;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+.filtros button:hover { color: var(--texto); border-color: var(--azul); }
+.filtros button.ativo { background: var(--laranja); border-color: var(--laranja); color: var(--tinta); }
+
+.grade {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 24px;
+}
+.cartao[hidden] { display: none; }
+.cartao a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--tinta-2);
+  border: 1px solid #26262c;
+  border-radius: var(--raio);
+  overflow: hidden;
+  color: var(--texto);
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.cartao a:hover { transform: translateY(-4px); border-color: var(--dourado); color: var(--texto); }
+.cartao-capa { background: #000; }
+.cartao-capa .capa { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.cartao-capa .capa-logo { object-fit: contain; padding: 18%; }
+.cartao-texto { padding: 14px 16px 18px; }
+.cartao .rotulo { color: var(--laranja); font-size: .78rem; }
+.cartao h3 { font-size: 1.05rem; margin: 6px 0 8px; }
+.cartao time { color: var(--texto-suave); font-size: .85rem; }
+
+.vazio { text-align: center; color: var(--texto-suave); padding: 0 24px 80px; }
+
+/* ---------- página do episódio ---------- */
+.episodio { max-width: 880px; margin: 0 auto; padding: 8px 24px 72px; }
+.voltar { display: inline-block; margin-bottom: 24px; color: var(--texto-suave); text-decoration: none; font-weight: 600; }
+.voltar:hover { color: var(--laranja); }
+.episodio-topo { margin-bottom: 24px; }
+.episodio-topo .rotulo { color: var(--laranja); font-size: .95rem; }
+.episodio-topo h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: 8px 0 10px; }
+.episodio-topo time { color: var(--texto-suave); }
+
+.player { position: relative; aspect-ratio: 16 / 9; border-radius: var(--raio); overflow: hidden; background: #000; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-capa .capa { width: 100%; max-width: 480px; border-radius: var(--raio); }
+.assistir { margin: 12px 0 0; font-weight: 600; }
+
+.descricao {
+  margin-top: 32px;
+  padding: 24px 28px;
+  background: var(--tinta-2);
+  border-left: 4px solid var(--azul);
+  border-radius: 0 var(--raio) var(--raio) 0;
+  overflow-wrap: anywhere;
+}
+.descricao p { margin: 0 0 1em; }
+.descricao p:last-child { margin-bottom: 0; }
+.tempo {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-decoration: none;
+  background: rgba(252, 172, 58, .12);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tempo:hover { background: var(--laranja); color: var(--tinta); }
+
+.vizinhos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+.vizinhos a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid #2a2a31;
+  border-radius: var(--raio);
+  text-decoration: none;
+  color: var(--texto);
+}
+.vizinhos a:hover { border-color: var(--laranja); color: var(--texto); }
+.vizinhos span { display: block; color: var(--laranja); font-size: .85rem; font-weight: 800; }
+.vizinhos strong { display: block; margin-top: 4px; }
+.nav-proximo { text-align: right; grid-column: 2; }
+
+/* ---------- rodapé ---------- */
+.rodape { background: #050506; margin-top: 24px; padding: 56px 24px 40px; }
+.rodape-conteudo { max-width: var(--largura); margin: 0 auto; text-align: center; color: var(--texto-suave); font-size: .9rem; }
+.rodape .ouca { margin-bottom: 18px; }
+
+/* ---------- telas pequenas ---------- */
+@media (max-width: 760px) {
+  .destaque-link { grid-template-columns: 1fr; gap: 24px; }
+  .faixa { padding: 44px 20px; }
+  .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cartao h3 { font-size: .92rem; }
+  .cartao-texto { padding: 10px 12px 14px; }
+  .descricao { padding: 18px; }
+  .vizinhos { grid-template-columns: 1fr; }
+  .nav-proximo { grid-column: 1; }
+  .play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
+  .play::after { left: 23px; top: 17px; border-width: 13px 0 13px 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

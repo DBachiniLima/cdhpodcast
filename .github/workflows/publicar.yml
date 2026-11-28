@@ -1,0 +1,64 @@
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # A cada 3 horas procura episódios novos no YouTube.
+    - cron: '23 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Buscar episódios novos no YouTube
+        id: buscar
+        run: node scripts/buscar-youtube.mjs
+
+      - name: Guardar episódios novos no repositório
+        if: steps.buscar.outputs.novos != '0'
+        run: |
+          if [ -n "$(git status --porcelain episodios)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add episodios
+            git commit -m "Episódio novo importado do YouTube"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Gerar o site
+        if: github.event_name != 'schedule' || steps.buscar.outputs.novos != '0'
+        run: node scripts/gerar-site.mjs
+
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'schedule' || steps.buscar.outputs.novos != '0'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.buscar.outputs.novos != '0'
+        with:
+          path: _site
+
+      - name: Publicar no GitHub Pages
+        id: deploy
+        if: github.event_name != 'schedule' || steps.buscar.outputs.novos != '0'
+        uses: actions/deploy-pages@v4
