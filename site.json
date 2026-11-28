@@ -4,7 +4,7 @@
   "endereco": "https://casadosherois.com.br",
 
   "youtube": {
-    "canal": "",
+    "canal": "https://www.youtube.com/@casadosheroispodcast",
     "playlist": ""
   },
 
@@ -24,7 +24,7 @@
   ],
 
   "links": [
-    { "nome": "YouTube", "url": "" },
+    { "nome": "YouTube", "url": "https://www.youtube.com/@casadosheroispodcast" },
     { "nome": "YouTube Music", "url": "" },
     { "nome": "Spotify", "url": "" },
     { "nome": "Instagram", "url": "" }

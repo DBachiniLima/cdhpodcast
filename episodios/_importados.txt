@@ -1,0 +1,7 @@
+# Vídeos do YouTube que já foram importados (um código por linha).
+# Apague a linha de um vídeo para ele ser importado de novo.
+zXn89nHbJuQ  # Transmissão ao vivo de Casa dos Heróis Podcast
+MSChGHv43ZE  # Casa dos Heróis #001 O Poder de Shazam (1994)
+ComB2nUknWA  # Casa dos Heróis #002 Mulher Maravilha História - As Amazonas 2021
+dOFNN8-cgXw  # Spoilers da Nova Coleção de Magic! Análise de Cartas e Lore ao Vivo
+qoGauxE4BlQ  # Spoilers da Nova Coleção de Magic! Análise de Cartas e Lore ao Vivo

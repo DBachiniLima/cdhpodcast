@@ -100,7 +100,20 @@ async function principal() {
   console.log(`Feed lido: ${videos.length} vídeo(s) (o YouTube mostra só os 15 mais recentes).`);
 
   fs.mkdirSync(PASTA_EPISODIOS, { recursive: true });
-  const existentes = new Set(listarEpisodios().map((e) => (e.campos.youtube || '').trim()).filter(Boolean));
+  // _importados.txt guarda todo vídeo que já virou episódio. Assim, apagar um
+  // episódio do site não faz ele voltar na próxima busca.
+  const registro = path.join(PASTA_EPISODIOS, '_importados.txt');
+  const jaImportados = fs.existsSync(registro)
+    ? fs.readFileSync(registro, 'utf8').split(/\r?\n/).map((l) => l.split('#')[0].trim()).filter(Boolean)
+    : [];
+  const existentes = new Set([
+    ...jaImportados,
+    ...listarEpisodios().map((e) => (e.campos.youtube || '').trim()).filter(Boolean),
+  ]);
+  if (!fs.existsSync(registro)) {
+    fs.writeFileSync(registro, '# Vídeos do YouTube que já foram importados (um código por linha).\n'
+      + '# Apague a linha de um vídeo para ele ser importado de novo.\n');
+  }
   let novos = 0;
 
   // Do mais antigo para o mais novo, para os arquivos saírem em ordem.
@@ -133,6 +146,7 @@ async function principal() {
     ].filter((l) => l !== null).join('\n');
 
     fs.writeFileSync(path.join(PASTA_EPISODIOS, `${nome}.md`), conteudo);
+    fs.appendFileSync(registro, `${v.id}  # ${v.titulo.replace(/[\r\n]+/g, ' ')}\n`);
     existentes.add(v.id);
     novos++;
     console.log(`Novo episódio: ${nome}.md`);
