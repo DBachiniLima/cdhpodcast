@@ -2,7 +2,8 @@
 // Uso: node scripts/gerar-site.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { RAIZ, lerConfig, listarEpisodios, seriesDaConfig } from './lib.mjs';
+import { marked } from 'marked';
+import { RAIZ, lerConfig, listarEpisodios, listarPosts, seriesDaConfig } from './lib.mjs';
 
 const SAIDA = path.join(RAIZ, '_site');
 const config = lerConfig();
@@ -65,8 +66,14 @@ function rasgo(semente, alturaPct = 2.2) {
 }
 
 // ---------- episódios ----------
+// Caminhos gravados pelo Pages CMS começam com "/" (ex.: /assets/capas/cdh003.png).
+const caminhoLocal = (c) => String(c || '').trim().replace(/^\/+/, '');
+
 function capaDe(ep, serie) {
-  if (ep.campos.capa) return { src: ep.campos.capa, local: !/^https?:/.test(ep.campos.capa) };
+  if (ep.campos.capa) {
+    const externa = /^https?:/.test(ep.campos.capa);
+    return { src: externa ? ep.campos.capa : caminhoLocal(ep.campos.capa), local: !externa };
+  }
   if (ep.numero != null && serie) {
     for (const ext of ['png', 'jpg', 'jpeg', 'webp']) {
       const rel = `assets/capas/${serie.prefixo}${numeroFmt(ep.numero)}.${ext}`;
@@ -100,6 +107,37 @@ const episodios = listarEpisodios().map((ep) => {
   item.capa = capaDe(item, serie);
   return item;
 }).sort((a, b) => (b.data || '').localeCompare(a.data || '') || (b.numero ?? 0) - (a.numero ?? 0));
+
+// ---------- posts ----------
+const textoPuro = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+
+const slugsUsados = new Set();
+const posts = listarPosts().map((p) => {
+  const c = p.campos;
+  if (/^(true|sim|yes)$/i.test(String(c.rascunho || '').trim())) return null;
+  if (!c.titulo) avisos.push(`posts/${p.arquivo}.md: sem título.`);
+  const serie = c.serie && c.serie !== 'geral' ? series.find((s) => s.id === c.serie) : null;
+  if (c.serie && c.serie !== 'geral' && !serie) avisos.push(`posts/${p.arquivo}.md: série "${c.serie}" não existe em site.json.`);
+  let slug = p.arquivo.replace(/^\d{4}-\d{2}-\d{2}-/, '') || p.arquivo;
+  while (slugsUsados.has(slug)) slug += '-2';
+  slugsUsados.add(slug);
+  const html = marked.parse(p.texto || '', { gfm: true });
+  const capa = c.capa
+    ? (/^https?:/.test(c.capa) ? { src: c.capa } : { src: caminhoLocal(c.capa), local: true })
+    : null;
+  return {
+    arquivo: p.arquivo,
+    slug,
+    titulo: c.titulo || p.arquivo,
+    data: c.data ? String(c.data).slice(0, 10) : '',
+    autor: c.autor || '',
+    serie,
+    capa,
+    html,
+    resumo: (c.resumo || textoPuro(html)).slice(0, 220),
+  };
+}).filter(Boolean)
+  .sort((a, b) => (b.data || '').localeCompare(a.data || '') || a.titulo.localeCompare(b.titulo));
 
 // ---------- HTML ----------
 function imgCapa(ep, base, classe = '') {
@@ -159,6 +197,10 @@ function pagina({ titulo, descricao, corpo, base, caminho = '', imagem, classe =
     <img src="${base}assets/logo.png" alt="" width="44" height="44">
     <span>${esc(config.nome)}</span>
   </a>
+  ${posts.length ? `<nav class="menu" aria-label="Seções do site">
+    <a href="${base || './'}#episodios">Episódios</a>
+    <a href="${base}posts/">Posts</a>
+  </nav>` : ''}
 </header>
 <main>
 ${corpo}
@@ -224,13 +266,25 @@ function home() {
     </div>
   </a>
 </section>
-<section class="episodios">
+<section class="episodios" id="episodios">
   <div class="episodios-topo">
     <h2>Episódios</h2>
     ${filtros}
   </div>
   <ul class="grade">
 ${episodios.map((ep) => cartao(ep, base)).join('\n')}
+  </ul>
+</section>`;
+  }
+  if (posts.length) {
+    corpo += `
+<section class="posts-home">
+  <div class="episodios-topo">
+    <h2>Posts</h2>
+    ${posts.length > 3 ? '<a class="botao" href="posts/">Ver todos os posts</a>' : ''}
+  </div>
+  <ul class="lista-posts">
+${posts.slice(0, 3).map((p) => cartaoPost(p, base)).join('\n')}
   </ul>
 </section>`;
   }
@@ -276,6 +330,80 @@ ${formatarDescricao(ep.texto, ep.youtube)}
   });
 }
 
+// ---------- páginas dos posts ----------
+function metaPost(p) {
+  const partes = [];
+  if (p.data) partes.push(`<time datetime="${esc(p.data)}">${esc(dataPorExtenso(p.data))}</time>`);
+  if (p.autor) partes.push(`<span>por ${esc(p.autor)}</span>`);
+  return partes.join(' · ');
+}
+
+function cartaoPost(p, base) {
+  const img = p.capa
+    ? `<div class="post-cartao-capa"><img src="${esc(p.capa.local ? base + p.capa.src : p.capa.src)}" alt="" loading="lazy"></div>`
+    : '';
+  return `<li class="post-cartao${p.capa ? '' : ' sem-capa'}">
+  <a href="${base}posts/${esc(p.slug)}/">
+    ${img}
+    <div class="post-cartao-texto">
+      <span class="rotulo">${esc(p.serie ? p.serie.nome : 'Post')}</span>
+      <h3>${esc(p.titulo)}</h3>
+      <p class="post-meta">${metaPost(p)}</p>
+      ${p.resumo ? `<p class="post-resumo">${esc(p.resumo)}${p.resumo.length >= 220 ? '…' : ''}</p>` : ''}
+    </div>
+  </a>
+</li>`;
+}
+
+function indicePosts() {
+  const base = '../';
+  const corpo = `<section class="posts-indice">
+  <header class="episodio-topo">
+    <span class="rotulo">${esc(config.nome)}</span>
+    <h1>Posts</h1>
+  </header>
+  <ul class="lista-posts">
+${posts.map((p) => cartaoPost(p, base)).join('\n')}
+  </ul>
+</section>`;
+  return pagina({ titulo: 'Posts', corpo, base, caminho: 'posts/', classe: 'pagina-posts' });
+}
+
+function paginaPost(p) {
+  const base = '../../';
+  const i = posts.indexOf(p);
+  const anterior = posts[i + 1];
+  const proximo = posts[i - 1];
+  const nav = (e, tipo) => e
+    ? `<a class="nav-${tipo}" href="${base}posts/${esc(e.slug)}/"><span>${tipo === 'anterior' ? '← Anterior' : 'Próximo →'}</span><strong>${esc(e.titulo)}</strong></a>`
+    : '<span></span>';
+  // Imagens e links do texto que apontam para a raiz do site ("/assets/...") funcionam
+  // tanto no domínio próprio quanto abrindo os arquivos localmente.
+  const html = p.html.replace(/(src|href)="\/(?!\/)/g, `$1="${base}`);
+  const corpo = `<article class="post">
+  <a class="voltar" href="${base}posts/">← Todos os posts</a>
+  <header class="episodio-topo">
+    <span class="rotulo">${esc(p.serie ? p.serie.nome : 'Post')}</span>
+    <h1>${esc(p.titulo)}</h1>
+    <p class="post-meta">${metaPost(p)}</p>
+  </header>
+  ${p.capa ? `<img class="post-capa" src="${esc(p.capa.local ? base + p.capa.src : p.capa.src)}" alt="">` : ''}
+  <div class="texto">
+${html}
+  </div>
+  <nav class="vizinhos">${nav(anterior, 'anterior')}${nav(proximo, 'proximo')}</nav>
+</article>`;
+  return pagina({
+    titulo: p.titulo,
+    descricao: p.resumo,
+    corpo,
+    base,
+    caminho: `posts/${p.slug}/`,
+    imagem: p.capa ? p.capa.src : undefined,
+    classe: 'pagina-post',
+  });
+}
+
 function pagina404() {
   // Caminhos absolutos: a 404 pode ser servida em qualquer endereço.
   const html = pagina({
@@ -305,5 +433,15 @@ for (const ep of episodios) {
   fs.writeFileSync(path.join(dir, 'index.html'), paginaEpisodio(ep));
 }
 
+if (posts.length) {
+  fs.mkdirSync(path.join(SAIDA, 'posts'), { recursive: true });
+  fs.writeFileSync(path.join(SAIDA, 'posts', 'index.html'), indicePosts());
+  for (const p of posts) {
+    const dir = path.join(SAIDA, 'posts', p.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), paginaPost(p));
+  }
+}
+
 for (const a of avisos) console.warn(`Aviso: ${a}`);
-console.log(`Site gerado em _site/ com ${episodios.length} episódio(s).`);
+console.log(`Site gerado em _site/ com ${episodios.length} episódio(s) e ${posts.length} post(s).`);

@@ -65,6 +65,20 @@ h1, h2, h3, .marca span, .rotulo, .selo, .filtros button, .botao {
 }
 .marca span { font-size: 1.05rem; }
 .marca:hover { color: var(--laranja); }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.menu { display: flex; gap: 6px; }
+.menu a {
+  font-family: var(--titulo);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: .85rem;
+  color: var(--texto-suave);
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.menu a:hover { color: var(--tinta); background: var(--laranja); }
 
 /* ---------- abertura ---------- */
 .abertura {
@@ -250,6 +264,61 @@ h1, h2, h3, .marca span, .rotulo, .selo, .filtros button, .botao {
 .vizinhos strong { display: block; margin-top: 4px; }
 .nav-proximo { text-align: right; grid-column: 2; }
 
+/* ---------- posts ---------- */
+.posts-home { max-width: var(--largura); margin: 0 auto; padding: 0 24px 72px; }
+.posts-indice { max-width: 880px; margin: 0 auto; padding: 8px 24px 72px; }
+.lista-posts { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+.post-cartao a {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  background: var(--tinta-2);
+  border: 1px solid #26262c;
+  border-left: 4px solid var(--dourado);
+  border-radius: var(--raio);
+  overflow: hidden;
+  color: var(--texto);
+  text-decoration: none;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.post-cartao.sem-capa a { grid-template-columns: 1fr; }
+.post-cartao a:hover { transform: translateY(-3px); border-color: var(--laranja); color: var(--texto); }
+.post-cartao-capa { background: #000; }
+.post-cartao-capa img { width: 100%; height: 100%; min-height: 150px; object-fit: cover; }
+.post-cartao-texto { padding: 18px 22px; }
+.post-cartao .rotulo { color: var(--laranja); font-size: .78rem; }
+.post-cartao h3 { font-size: 1.25rem; margin: 6px 0 6px; }
+.post-meta { color: var(--texto-suave); font-size: .88rem; margin: 0; }
+.post-resumo { color: var(--texto-suave); margin: 10px 0 0; font-size: .95rem; }
+
+.post { max-width: 760px; margin: 0 auto; padding: 8px 24px 72px; }
+.post .episodio-topo .post-meta { font-size: .95rem; }
+.post-capa { width: 100%; border-radius: var(--raio); margin: 0 0 32px; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.texto { font-size: 1.08rem; line-height: 1.75; overflow-wrap: anywhere; }
+.texto > :first-child { margin-top: 0; }
+.texto p, .texto ul, .texto ol, .texto blockquote, .texto figure, .texto table { margin: 0 0 1.2em; }
+.texto h2, .texto h3, .texto h4 { margin: 1.8em 0 .6em; }
+.texto h2 { font-size: 1.6rem; border-left: 6px solid var(--laranja); padding-left: 12px; }
+.texto h3 { font-size: 1.25rem; color: #ffd08a; }
+.texto h4 { font-size: 1.05rem; }
+.texto img { border-radius: var(--raio); margin: 8px auto; height: auto; }
+.texto blockquote {
+  padding: 14px 20px;
+  border-left: 4px solid var(--azul);
+  background: var(--tinta-2);
+  border-radius: 0 var(--raio) var(--raio) 0;
+  color: #d8d3cb;
+  font-style: italic;
+}
+.texto blockquote p:last-child { margin-bottom: 0; }
+.texto li { margin: .3em 0; }
+.texto hr { border: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--dourado), transparent); margin: 2.4em 0; }
+.texto code { background: #222228; padding: 1px 6px; border-radius: 4px; font-size: .9em; }
+.texto pre { background: #111114; padding: 16px; border-radius: var(--raio); overflow-x: auto; }
+.texto pre code { background: none; padding: 0; }
+.texto table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+.texto th, .texto td { border: 1px solid #2c2c33; padding: 8px 10px; text-align: left; }
+.texto iframe { max-width: 100%; }
+
 /* ---------- rodapé ---------- */
 .rodape { background: #050506; margin-top: 24px; padding: 56px 24px 40px; }
 .rodape-conteudo { max-width: var(--largura); margin: 0 auto; text-align: center; color: var(--texto-suave); font-size: .9rem; }
@@ -264,6 +333,10 @@ h1, h2, h3, .marca span, .rotulo, .selo, .filtros button, .botao {
   .cartao-texto { padding: 10px 12px 14px; }
   .descricao { padding: 18px; }
   .vizinhos { grid-template-columns: 1fr; }
+  .post-cartao a { grid-template-columns: 1fr; }
+  .post-cartao-capa img { aspect-ratio: 16 / 9; height: auto; min-height: 0; }
+  .texto { font-size: 1rem; }
+  .marca span { font-size: .95rem; }
   .nav-proximo { grid-column: 1; }
   .play { width: 60px; height: 60px; margin: -30px 0 0 -30px; }
   .play::after { left: 23px; top: 17px; border-width: 13px 0 13px 21px; }

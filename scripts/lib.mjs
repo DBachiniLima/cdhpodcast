@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PASTA_EPISODIOS = process.env.EPISODIOS_DIR
@@ -12,35 +13,42 @@ export function lerConfig() {
   return JSON.parse(fs.readFileSync(path.join(RAIZ, 'site.json'), 'utf8'));
 }
 
-// Lê um arquivo de episódio: um bloco "---" com campos simples (chave: valor)
-// seguido do texto livre da descrição.
-export function lerEpisodio(arquivo) {
+export const PASTA_POSTS = path.join(RAIZ, 'posts');
+
+// Lê um arquivo .md: um bloco "---" com os campos (YAML) seguido do texto livre.
+// Os arquivos podem ser escritos à mão ou pelo Pages CMS; os dois formatos funcionam.
+export function lerArquivoMd(arquivo) {
+  const nome = path.basename(arquivo);
   const bruto = fs.readFileSync(arquivo, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
   const m = bruto.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) throw new Error(`${path.basename(arquivo)}: falta o bloco --- no topo do arquivo`);
+  if (!m) throw new Error(`${nome}: falta o bloco --- no topo do arquivo`);
+  let lidos;
+  try {
+    // schema "failsafe": todo valor é lido como texto, exatamente como está escrito
+    // (datas não viram Date e códigos do YouTube como 12e4567... não viram número).
+    lidos = YAML.parse(m[1], { schema: 'failsafe' }) || {};
+  } catch (erro) {
+    throw new Error(`${nome}: os campos entre as linhas --- têm um erro de formatação (${erro.message.split('\n')[0]})`);
+  }
+  if (typeof lidos !== 'object' || Array.isArray(lidos)) throw new Error(`${nome}: os campos entre as linhas --- não estão no formato "campo: valor"`);
   const campos = {};
-  for (const linha of m[1].split('\n')) {
-    if (!linha.trim() || linha.trim().startsWith('#')) continue;
-    const i = linha.indexOf(':');
-    if (i < 0) throw new Error(`${path.basename(arquivo)}: linha sem "campo: valor" → ${linha}`);
-    const chave = linha.slice(0, i).trim();
-    let valor = linha.slice(i + 1).trim();
-    if (valor.startsWith('"') && valor.endsWith('"') && valor.length > 1) {
-      try { valor = JSON.parse(valor); } catch { valor = valor.slice(1, -1); }
-    } else if (valor.startsWith("'") && valor.endsWith("'") && valor.length > 1) {
-      valor = valor.slice(1, -1).replace(/''/g, "'");
-    }
-    campos[chave] = valor;
+  for (const [chave, valor] of Object.entries(lidos)) {
+    campos[chave] = valor == null ? '' : (typeof valor === 'object' ? valor : String(valor));
   }
   return { campos, texto: m[2].trim(), arquivo: path.basename(arquivo, '.md') };
 }
 
-export function listarEpisodios() {
-  if (!fs.existsSync(PASTA_EPISODIOS)) return [];
-  return fs.readdirSync(PASTA_EPISODIOS)
-    .filter((f) => f.endsWith('.md') && !f.startsWith('_'))
-    .map((f) => lerEpisodio(path.join(PASTA_EPISODIOS, f)));
+export const lerEpisodio = lerArquivoMd;
+
+function listarMd(pasta) {
+  if (!fs.existsSync(pasta)) return [];
+  return fs.readdirSync(pasta)
+    .filter((f) => f.endsWith('.md') && !f.startsWith('_') && f.toLowerCase() !== 'readme.md')
+    .map((f) => lerArquivoMd(path.join(pasta, f)));
 }
+
+export const listarEpisodios = () => listarMd(PASTA_EPISODIOS);
+export const listarPosts = () => listarMd(PASTA_POSTS);
 
 // Compara textos sem diferenciar maiúsculas nem acentos.
 export function normalizar(texto) {

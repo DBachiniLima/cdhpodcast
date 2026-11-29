@@ -1,0 +1,120 @@
+# Configuração do Pages CMS (https://app.pagescms.org): o editor visual do site.
+# Define o que aparece no painel e onde ficam os arquivos e as imagens.
+
+media:
+  - name: imagens
+    label: Imagens dos posts
+    input: assets/posts
+    output: /assets/posts
+    categories: [image]
+    rename: safe
+  - name: capas
+    label: Capas dos episódios
+    input: assets/capas
+    output: /assets/capas
+    categories: [image]
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    exclude: [README.md]
+    view:
+      fields: [titulo, data, serie, rascunho]
+      primary: titulo
+      sort: [data, titulo]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: data
+        label: Data
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: serie
+        label: Série
+        type: select
+        default: geral
+        options:
+          values:
+            - name: geral
+              label: Geral
+            - name: herois
+              label: Casa dos Heróis
+            - name: magic
+              label: "Magic: The Gathering"
+      - name: autor
+        label: Autor (opcional)
+        type: string
+      - name: capa
+        label: Imagem de capa (opcional)
+        type: image
+        options:
+          media: imagens
+      - name: resumo
+        label: Resumo (opcional — aparece na lista de posts; se vazio, usa o começo do texto)
+        type: text
+      - name: rascunho
+        label: Rascunho (marcado = não aparece no site)
+        type: boolean
+        default: false
+      - name: body
+        label: Texto
+        type: rich-text
+        options:
+          format: markdown
+          media: imagens
+
+  - name: episodios
+    label: Episódios
+    type: collection
+    path: episodios
+    filename: "{primary}.md"
+    exclude: [_modelo.md, _importados.txt]
+    view:
+      fields: [titulo, serie, numero, data]
+      primary: titulo
+      sort: [data, numero]
+      default:
+        sort: data
+        order: desc
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: serie
+        label: Série
+        type: select
+        options:
+          values:
+            - name: herois
+              label: Casa dos Heróis
+            - name: magic
+              label: "Magic: The Gathering"
+      - name: numero
+        label: Número (opcional)
+        type: number
+      - name: data
+        label: Data
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: youtube
+        label: Código do vídeo no YouTube (o que vem depois de watch?v=)
+        type: string
+      - name: capa
+        label: Capa própria (opcional — sem ela, usa assets/capas/cdhNNN ou a thumbnail do YouTube)
+        type: image
+        options:
+          media: capas
+      - name: body
+        label: Descrição (marcações de tempo como 03:45 viram botões)
+        type: text

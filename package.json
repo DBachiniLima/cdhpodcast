@@ -1,0 +1,14 @@
+{
+  "name": "casa-dos-herois-site",
+  "private": true,
+  "type": "module",
+  "description": "Gerador do site do Casa dos Heróis",
+  "scripts": {
+    "buscar": "node scripts/buscar-youtube.mjs",
+    "gerar": "node scripts/gerar-site.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.3.0",
+    "yaml": "^2.9.1"
+  }
+}
