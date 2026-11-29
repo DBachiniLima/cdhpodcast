@@ -5,7 +5,8 @@
   "description": "Gerador do site do Casa dos Heróis",
   "scripts": {
     "buscar": "node scripts/buscar-youtube.mjs",
-    "gerar": "node scripts/gerar-site.mjs"
+    "gerar": "node scripts/gerar-site.mjs",
+    "ver": "node scripts/servir.mjs"
   },
   "dependencies": {
     "marked": "^18.3.0",
